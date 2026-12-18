@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Safety Message</title>
+<meta name="claude:search" content="A phone-friendly tool for maintenance managers that shows a ready-made daily safety message for the team, based on the day of the week. Copy it or send it straight to WhatsApp, edit it, or build your own from a site observation. Similar to a toolbox talk or safety briefing generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#e8eaea; --card:#fbfbfa; --ink:#1c2226; --mute:#5b666c; --line:#c9cdcf;
+  --hi:#ffc20e; --hi-ink:#1c2226; --go:#1b7a49; --go-ink:#ffffff; --field:#ffffff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#171b1e; --card:#21272b; --ink:#eef0f0; --mute:#9aa5ab; --line:#384146;
+    --hi:#ffc20e; --hi-ink:#1c2226; --go:#2fa468; --go-ink:#07130d; --field:#171b1e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171b1e; --card:#21272b; --ink:#eef0f0; --mute:#9aa5ab; --line:#384146;
+  --hi:#ffc20e; --hi-ink:#1c2226; --go:#2fa468; --go-ink:#07130d; --field:#171b1e; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font:700 30px/1.05 "Barlow Condensed",Arial Narrow,sans-serif;margin:0 0 4px;letter-spacing:.2px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.stripe{height:8px;margin:0 0 16px;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--hi) 0 12px,var(--ink) 12px 24px)}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.days button{font:600 16px "Barlow Condensed",Arial Narrow,sans-serif;padding:10px 0;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.days button[aria-pressed="true"]{background:var(--hi);color:var(--hi-ink)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.topic{font:600 15px Barlow,sans-serif;color:var(--mute);margin:0 0 8px}
+textarea{width:100%;min-height:210px;resize:vertical;font:16px/1.5 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:10px}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1 1 140px;font:600 18px "Barlow Condensed",Arial Narrow,sans-serif;padding:13px 10px;border-radius:4px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;text-align:center;text-decoration:none}
+.btn.go{background:var(--go);border-color:var(--go);color:var(--go-ink)}
+.btn.small{flex:0 1 auto;font-size:16px;padding:9px 12px}
+.status{min-height:22px;margin:8px 0 0;font-weight:600;color:var(--go)}
+h2{font:700 22px "Barlow Condensed",Arial Narrow,sans-serif;margin:0 0 4px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:15px}
+input[type=text]{width:100%;font:16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:4px;padding:10px}
+.notes{list-style:none;margin:10px 0 0;padding:0}
+.notes li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.notes span{flex:1}
+.notes button{font:600 15px Barlow,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;padding:6px 10px;cursor:pointer}
+.empty{color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Daily Safety Message</h1>
+  <p class="sub">Pick the day, tweak if you like, then send.</p>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <div class="days" id="days" role="group" aria-label="Day of the week"></div>
+
+  <section class="card" aria-label="Message">
+    <p class="topic" id="topic"></p>
+    <textarea id="msg" aria-label="Safety message, you can edit it"></textarea>
+    <div class="row">
+      <button class="btn go" id="copy">Copy message</button>
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Open in WhatsApp</a>
+    </div>
+    <div class="row">
+      <button class="btn small" id="another">Show another for this day</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-label="Build your own">
+    <h2>Make one from something you saw</h2>
+    <label for="saw">What I saw</label>
+    <input type="text" id="saw" placeholder="e.g. Oil spill near the pump room">
+    <label for="instead">What to do instead</label>
+    <input type="text" id="instead" placeholder="e.g. Put a cone down and wipe it up">
+    <label for="act">Today’s action</label>
+    <input type="text" id="act" placeholder="e.g. Walk your area and report any spill">
+    <div class="row"><button class="btn" id="build">Build message</button></div>
+  </section>
+
+  <section class="card" aria-label="Site notes">
+    <h2>Site notes</h2>
+    <p class="sub" style="margin:0 0 8px">Save things you notice on site. Tap “Use” to turn one into a message.</p>
+    <div class="row" style="margin-top:0">
+      <input type="text" id="note" placeholder="Add a note" style="flex:1 1 200px">
+      <button class="btn small" id="addnote">Save note</button>
+    </div>
+    <ul class="notes" id="notes"></ul>
+    <p class="empty" id="noempty">No notes yet.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var DAYS=["Mon","Tue","Wed","Thu","Fri"];
+  var TOPICS=["A hazard on site","PPE or tools","Housekeeping or lifting","What would you do?","Weekend and driving"];
+  var LIB=[
+    [
+      {h:"A small spill can put someone in hospital",p:["Oil or water on the floor, especially near workshops and pump areas","Don’t walk past it or leave it for later","Put a cone or sign, then wipe it up or report it straight away"],a:"Walk your work area once and clean up or report any spill you find."},
+      {h:"A cable across the walkway is a trip waiting to happen",p:["Hoses, leads and extension cords left across paths","Look before you step, especially when carrying parts","Route cables along the wall or use a cover"],a:"Tidy any cable or hose you left on the floor after your last job."}
+    ],
+    [
+      {h:"A damaged tool fails when you need it most",p:["Cracked handles, frayed cables, loose or damaged heads","Don’t “make do” with it","Set it aside, tag it, and tell your supervisor"],a:"Check the tools in your bag before your first job and remove anything damaged."},
+      {h:"The wrong tool is how fingers get hurt",p:["Pliers used as a hammer, a screwdriver used as a chisel","It slips, it breaks, and you get hurt","Take 2 minutes to fetch the right tool"],a:"Before each job, ask: “Do I have the right tool for this?”"}
+    ],
+    [
+      {h:"Most back injuries come from “just one quick lift”",p:["Heavy parts, covers and boxes carried alone","Don’t twist while carrying","Keep the load close, bend your knees, and use a trolley or ask for help"],a:"Before every lift, ask yourself: “Can I use a trolley or get a second person?”"},
+      {h:"A tidy workspace is a safer workspace",p:["Off-cuts, packaging and spare parts left on the floor","Clutter hides hazards and blocks exits","Clean as you go, not at the end of the shift"],a:"Spend 5 minutes before you finish today putting everything back."}
+    ],
+    [
+      {h:"What would you do?",p:["You’re running late. The ladder is slightly too short, and there’s a stack of boxes right there to stand on.","Is saving 5 minutes worth the risk?","What is the safer option?"],a:"Reply with your answer. (Hint: get the right ladder, never stand on boxes.)"},
+      {h:"What would you do?",p:["A colleague asks you to “just quickly” open a panel without switching the power off, because shutting down takes too long.","Do you do it?","What do you say to them?"],a:"Reply with your answer. (Hint: switch off, lock out, and test first. No exceptions.)"}
+    ],
+    [
+      {h:"Get home safe: the weekend counts too",p:["Tired after a long week? Don’t drive if you’re drowsy","Seatbelt on, phone away, no rushing","Pull over and rest if your eyes feel heavy"],a:"Plan your trip home and take a break if you need one. See you Monday!"},
+      {h:"Weekend jobs at home need the same care",p:["Gloves and eye protection for DIY, just like at work","Switch off the power before touching wiring","Don’t use a damaged ladder or tool at home either"],a:"Wear your safety gear for any job at home this weekend."}
+    ]
+  ];
+  var KEY="safety-app-notes-v1";
+  var day=0, idx=[0,0,0,0,0], notes=[];
+  var $=function(i){return document.getElementById(i)};
+
+  function fmt(m){
+    var lines=["⚠️ *"+m.h+"*"];
+    m.p.forEach(function(x){lines.push("- "+x)});
+    lines.push("");
+    lines.push("✅ *Today’s action:* "+m.a);
+    return lines.join("\n");
+  }
+  function updateWa(){ $("wa").href="https://wa.me/?text="+encodeURIComponent($("msg").value); }
+  function setMsg(t){ $("msg").value=t; updateWa(); }
+  function status(t){ $("status").textContent=t; setTimeout(function(){ if($("status").textContent===t) $("status").textContent=""; },2500); }
+  function show(){
+    var items=LIB[day];
+    $("topic").textContent=TOPICS[day];
+    setMsg(fmt(items[idx[day]%items.length]));
+    Array.prototype.forEach.call($("days").children,function(b,i){ b.setAttribute("aria-pressed",i===day?"true":"false"); });
+  }
+  function buildDays(){
+    DAYS.forEach(function(d,i){
+      var b=document.createElement("button"); b.type="button"; b.textContent=d;
+      b.onclick=function(){ day=i; show(); };
+      $("days").appendChild(b);
+    });
+  }
+  function copyText(t){
+    function fallback(){
+      var ta=$("msg"); ta.focus(); ta.select();
+      var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+      status(ok?"Copied. Paste it into WhatsApp.":"Press and hold the text to copy it.");
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ status("Copied. Paste it into WhatsApp."); },fallback);
+    } else fallback();
+  }
+  function loadNotes(){ try{ var r=localStorage.getItem(KEY); notes=r?JSON.parse(r):[]; if(!Array.isArray(notes)) notes=[]; }catch(e){ notes=[]; } }
+  function saveNotes(){ try{ localStorage.setItem(KEY,JSON.stringify(notes)); }catch(e){} }
+  function renderNotes(){
+    var ul=$("notes"); ul.innerHTML="";
+    $("noempty").style.display=notes.length?"none":"block";
+    notes.forEach(function(n,i){
+      var li=document.createElement("li");
+      var s=document.createElement("span"); s.textContent=n;
+      var u=document.createElement("button"); u.type="button"; u.textContent="Use";
+      u.onclick=function(){ $("saw").value=n; $("saw").scrollIntoView({behavior:"smooth",block:"center"}); $("instead").focus(); };
+      var d=document.createElement("button"); d.type="button"; d.textContent="Delete"; d.setAttribute("aria-label","Delete note: "+n);
+      d.onclick=function(){ notes.splice(i,1); saveNotes(); renderNotes(); };
+      li.appendChild(s); li.appendChild(u); li.appendChild(d); ul.appendChild(li);
+    });
+  }
+
+  $("copy").onclick=function(){ copyText($("msg").value); };
+  $("msg").addEventListener("input",updateWa);
+  $("another").onclick=function(){ idx[day]=(idx[day]+1)%LIB[day].length; show(); };
+  $("build").onclick=function(){
+    var saw=$("saw").value.trim(), ins=$("instead").value.trim(), act=$("act").value.trim();
+    if(!saw){ status("Type what you saw first."); $("saw").focus(); return; }
+    var m={h:saw,p:[],a:act||"Look out for this in your work area today."};
+    if(ins) m.p.push(ins);
+    $("topic").textContent="Your own message";
+    setMsg(fmt(m));
+    $("msg").scrollIntoView({behavior:"smooth",block:"center"});
+  };
+  $("addnote").onclick=function(){
+    var v=$("note").value.trim(); if(!v) return;
+    notes.unshift(v); $("note").value=""; saveNotes(); renderNotes();
+  };
+  $("note").addEventListener("keydown",function(e){ if(e.key==="Enter"){ $("addnote").click(); } });
+
+  var g=new Date().getDay(); day=(g>=1&&g<=5)?g-1:0;
+  buildDays(); loadNotes(); renderNotes(); show();
+})();
+</script>
+</body>
+</html>
